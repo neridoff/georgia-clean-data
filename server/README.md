@@ -4,6 +4,10 @@
 skipped most runs from 2026-11-11 on. It runs every 15 minutes from cron on
 the `ostatok` server (user `deploy`) and pushes `history.json` here.
 
+- `history.json`: the last 60 days, read by the widgets.
+- `archive.json`: every reading since 2026-10-30, never trimmed (~1 MB a
+  year), for statistics. Same format.
+
 Layout on the server:
 
 ```

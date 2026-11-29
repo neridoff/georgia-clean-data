@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Runs every 15 minutes from cron on the server: reads the current carbon
-# intensity for zone GE into history.json (one reading per hour, filed under
+# intensity for zone GE into history.json and archive.json (one reading per hour, filed under
 # the hour the API says the value belongs to; the latest value for an hour
 # wins) and pushes the change to GitHub.
 #
@@ -21,6 +21,7 @@ ZONE = "GE"
 KEEP_HOURS = 60 * 24  # 60 days, like fetch.js
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILE = os.path.join(REPO, "history.json")
+ARCHIVE = os.path.join(REPO, "archive.json")  # every reading, never trimmed: for statistics
 ENV = os.path.join(os.path.dirname(REPO), ".env")
 
 
@@ -55,6 +56,19 @@ def number(x):
     return int(x) if float(x).is_integer() else x
 
 
+def load(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return []
+
+
+def save(path, points):
+    with open(path, "w") as f:
+        f.write(json.dumps(points, indent=1, ensure_ascii=False) + "\n")
+
+
 def main():
     git("pull", "--rebase", "--quiet")
 
@@ -79,19 +93,19 @@ def main():
         "carbonFree": number(round(100 - fossil, 1)) if isinstance(fossil, (int, float)) else None,
     }
 
-    try:
-        with open(FILE) as f:
-            history = json.load(f)
-    except (OSError, ValueError):
-        history = []
+    history = load(FILE)
+    # The archive starts as a copy of history.json and then only grows.
+    archive = load(ARCHIVE) if os.path.exists(ARCHIVE) else list(history)
     cutoff = now - timedelta(hours=KEEP_HOURS)
     history = [p for p in history if p["time"] != reading["time"] and parse(p["time"]) >= cutoff]
-    history.append(reading)
-    history.sort(key=lambda p: p["time"])
-    with open(FILE, "w") as f:
-        f.write(json.dumps(history, indent=1, ensure_ascii=False) + "\n")
+    archive = [p for p in archive if p["time"] != reading["time"]]
+    for points in (history, archive):
+        points.append(reading)
+        points.sort(key=lambda p: p["time"])
+    save(FILE, history)
+    save(ARCHIVE, archive)
 
-    git("add", "history.json")
+    git("add", "history.json", "archive.json")
     if subprocess.run(["git", "-C", REPO, "diff", "--cached", "--quiet"]).returncode:
         git("commit", "--quiet", "-m", f"Reading {reading['time'][:13]}:00Z")
         try:
@@ -100,7 +114,7 @@ def main():
             git("pull", "--rebase", "--quiet")
             git("push", "--quiet")
     print(f"{iso(now)} {reading['time']}: {reading['intensity']} g/kWh, "
-          f"{reading['carbonFree']}% carbon-free ({len(history)} hours)")
+          f"{reading['carbonFree']}% carbon-free ({len(history)} hours, {len(archive)} archived)")
 
 
 if __name__ == "__main__":
