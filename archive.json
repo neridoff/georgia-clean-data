@@ -4778,5 +4778,11 @@
   "fetchedAt": "2026-12-19T16:02:04.663Z",
   "intensity": 189,
   "carbonFree": 64.6
+ },
+ {
+  "time": "2026-12-19T16:00:00.000Z",
+  "fetchedAt": "2026-12-19T16:17:04.786Z",
+  "intensity": 185,
+  "carbonFree": 65.5
  }
 ]
