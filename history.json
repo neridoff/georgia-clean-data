@@ -1,10 +1,5 @@
 [
  {
-  "time": "2026-10-31T10:00:00.000Z",
-  "intensity": 197,
-  "carbonFree": 70
- },
- {
   "time": "2026-10-31T11:00:00.000Z",
   "intensity": 197,
   "carbonFree": 69.8
@@ -6188,8 +6183,8 @@
  },
  {
   "time": "2026-12-30T09:00:00.000Z",
-  "fetchedAt": "2026-12-30T09:47:04.418Z",
-  "intensity": 169,
-  "carbonFree": 69
+  "fetchedAt": "2026-12-30T10:02:04.110Z",
+  "intensity": 172,
+  "carbonFree": 68.4
  }
 ]
