@@ -6190,5 +6190,11 @@
   "fetchedAt": "2027-01-01T01:02:05.069Z",
   "intensity": 197,
   "carbonFree": 63
+ },
+ {
+  "time": "2027-01-01T01:00:00.000Z",
+  "fetchedAt": "2027-01-01T01:17:05.109Z",
+  "intensity": 197,
+  "carbonFree": 63.1
  }
 ]
